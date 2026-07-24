@@ -1,4 +1,4 @@
-package net.fabricmc.example;
+package com.example;
 
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.item.Item;
@@ -10,7 +10,7 @@ public class ExampleMod implements ModInitializer {
 
     public static final Item CUSTOM_SPEAR = Registry.register(
         Registries.ITEM, 
-        Identifier.of("modid", "custom_spear"), 
+        Identifier.of("example", "custom_spear"), 
         new CustomSpearItem(new Item.Settings().maxDamage(2500))
     );
 
