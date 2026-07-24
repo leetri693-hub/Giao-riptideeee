@@ -2,47 +2,38 @@ package net.fabricmc.example;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.TridentItem;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Hand;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class CustomSpearItem extends TridentItem {
+public class CustomSpearItem extends Item {
 
     public CustomSpearItem(Settings settings) {
         super(settings);
     }
 
-    // Cơ chế phóng lực (Riptide)
+    // Nhấn chuột phải (hoặc giữ trên điện thoại) để phóng Riptide ngay lập tức
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
-        if (user instanceof PlayerEntity player) {
-            int i = this.getMaxUseTime(stack, user) - remainingUseTicks;
-            if (i >= 10) {
-                if (!world.isClient) {
-                    float yaw = player.getYaw();
-                    float pitch = player.getPitch();
-                    
-                    float f = -MathHelper.sin(yaw * ((float)Math.PI / 180F)) * MathHelper.cos(pitch * ((float)Math.PI / 180F));
-                    float g = -MathHelper.sin(pitch * ((float)Math.PI / 180F));
-                    float h = MathHelper.cos(yaw * ((float)Math.PI / 180F)) * MathHelper.cos(pitch * ((float)Math.PI / 180F));
-                    
-                    float speed = 3.5F; // Lực phóng
-                    player.addVelocity(f * speed, g * speed, h * speed);
-                    player.velocityModified = true;
-
-                    world.playSoundFromEntity(null, player, SoundEvents.ITEM_TRIDENT_RIPTIDE_3.value(), SoundCategory.PLAYERS, 1.0F, 1.0F);
-                }
-            }
+    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+        ItemStack itemStack = user.getStackInHand(hand);
+        
+        if (!world.isClient()) {
+            Vec3d look = user.getRotationVector();
+            double speed = 3.5;
+            user.addVelocity(look.x * speed, look.y * speed, look.z * speed);
+            user.velocityModified = true;
         }
+
+        return TypedActionResult.success(itemStack, world.isClient());
     }
 
-    // Sát thương vô hạn
+    // Đánh cận chiến gây 999999 sát thương
     @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        target.damage(attacker.getDamageSources().generic(), Float.MAX_VALUE);
+        target.setHealth(0.0F); // Hạ gục mục tiêu ngay lập tức
         return super.postHit(stack, target, attacker);
     }
 }
