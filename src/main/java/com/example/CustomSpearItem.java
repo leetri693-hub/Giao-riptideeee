@@ -1,4 +1,4 @@
-package net.fabricmc.example;
+package com.example;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -15,7 +15,6 @@ public class CustomSpearItem extends Item {
         super(settings);
     }
 
-    // Nhấn chuột phải (hoặc giữ trên điện thoại) để phóng Riptide ngay lập tức
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
@@ -30,10 +29,9 @@ public class CustomSpearItem extends Item {
         return TypedActionResult.success(itemStack, world.isClient());
     }
 
-    // Đánh cận chiến gây 999999 sát thương
     @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        target.setHealth(0.0F); // Hạ gục mục tiêu ngay lập tức
+        target.setHealth(0.0F);
         return super.postHit(stack, target, attacker);
     }
 }
